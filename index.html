@@ -20,7 +20,7 @@
     }
     .card {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: #171a21;
       border: 1px solid #262b36;
       border-radius: 16px;
@@ -35,7 +35,7 @@
       box-sizing: border-box;
       text-decoration: none;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13.5px;
       padding: 13px 14px;
       border-radius: 12px;
       margin-bottom: 10px;
@@ -48,8 +48,8 @@
 </head>
 <body>
   <div class="card">
-    <h1>Test v3 · Schemes Mi Home</h1>
-    <p id="status">Pulsa cada botón (sin fallback oculto) para ver cuál abre <b>Xiaomi Home Vevs</b> o el selector.</p>
+    <h1>Test v4 · DeviceLauncher2</h1>
+    <p id="status">Rutas exactas del <code>AndroidManifest.xml</code> de Vevs:</p>
     <div id="buttons"></div>
     <div id="meta" class="meta"></div>
   </div>
@@ -58,6 +58,7 @@
       const params = new URLSearchParams(window.location.search);
       const pkg = (params.get("pkg") || "").trim();
       const did = (params.get("did") || "").trim();
+      const model = (params.get("model") || "").trim();
       const statusEl = document.getElementById("status");
       const buttonsEl = document.getElementById("buttons");
       const metaEl = document.getElementById("meta");
@@ -78,20 +79,59 @@
 
       const p = encodeURIComponent(pkg);
       const d = did && /^\d+$/.test(did) ? encodeURIComponent(did) : "";
+      const m = model && /^[a-zA-Z0-9._-]+$/.test(model) ? encodeURIComponent(model) : "";
+      const cmp = encodeURIComponent(pkg + "/com.xiaomi.smarthome.device.utils.DeviceLauncher2");
+
+      if (d && m) {
+        addBtn(
+          "1. viewdevice + extras + DeviceLauncher2",
+          `intent://#Intent;action=com.xiaomi.smarthome.action.viewdevice;component=${cmp};S.user_model=${m};S.device_id=${d};end`,
+          "primary"
+        );
+        addBtn(
+          "2. mihomeplugin://open (con pkg)",
+          `intent://open?did=${d}&model=${m}#Intent;scheme=mihomeplugin;package=${p};end`,
+          "secondary"
+        );
+        addBtn(
+          "3. mihomeplugin://open (sin pkg)",
+          `mihomeplugin://open?did=${d}&model=${m}`,
+          "secondary"
+        );
+        addBtn(
+          "4. mihome://home.mi.com/device + extras",
+          `intent://home.mi.com/device?did=${d}#Intent;scheme=mihome;package=${p};S.user_model=${m};S.device_id=${d};end`,
+          "secondary"
+        );
+      }
 
       if (d) {
-        addBtn("1. mihome://device?did= (sin pkg)", `mihome://device?did=${d}`, "primary");
-        addBtn("2. mijia://device?did= (sin pkg)", `mijia://device?did=${d}`, "secondary");
-        addBtn("3. smarthome://device?did= (sin pkg)", `smarthome://device?did=${d}`, "secondary");
-        addBtn("4. intent://device + pkg + BROWSABLE", `intent://device?did=${d}#Intent;scheme=mihome;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
+        addBtn(
+          "5. https://home.mi.com/device (con pkg)",
+          `intent://home.mi.com/device?did=${d}#Intent;scheme=https;package=${p};end`,
+          "secondary"
+        );
       }
-      addBtn("5. mihome:// (sin pkg)", "mihome://", "secondary");
-      addBtn("6. mijia:// (sin pkg)", "mijia://", "secondary");
-      addBtn("7. intent://mijia + pkg", `intent://home#Intent;scheme=mijia;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
-      addBtn("8. intent://mihome_vevs + pkg", `intent://device?did=${d}#Intent;scheme=mihome_vevs;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
-      addBtn("9. intent://smarthome + pkg", `intent://device?did=${d}#Intent;scheme=smarthome;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
 
-      metaEl.textContent = `v3 · pkg=${pkg}` + (d ? ` · did=${d}` : "");
+      addBtn(
+        "6. https://home.mi.com/message_center (con pkg)",
+        `intent://home.mi.com/message_center#Intent;scheme=https;package=${p};end`,
+        "secondary"
+      );
+
+      addBtn(
+        "7. https://home.mi.com/main (con pkg)",
+        `intent://home.mi.com/main#Intent;scheme=https;package=${p};end`,
+        "secondary"
+      );
+
+      addBtn(
+        "8. mihome://home.mi.com/main (con pkg)",
+        `intent://home.mi.com/main#Intent;scheme=mihome;package=${p};end`,
+        "secondary"
+      );
+
+      metaEl.textContent = `v4 · pkg=${pkg}` + (d ? ` · did=${d}` : "") + (m ? ` · model=${m}` : "");
     })();
   </script>
 </body>
