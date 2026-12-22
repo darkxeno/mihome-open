@@ -15,42 +15,43 @@
       background: #0f1115;
       color: #f3f4f6;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 24px;
+      padding: 20px;
       box-sizing: border-box;
     }
     .card {
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       background: #171a21;
       border: 1px solid #262b36;
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       text-align: center;
     }
     h1 { font-size: 18px; margin: 0 0 8px; }
-    p { font-size: 14px; color: #9ca3af; margin: 0 0 20px; }
+    p { font-size: 13px; color: #9ca3af; margin: 0 0 18px; line-height: 1.4; }
     a.btn {
       display: block;
       width: 100%;
       box-sizing: border-box;
       text-decoration: none;
       font-weight: 600;
-      font-size: 15px;
-      padding: 14px 16px;
+      font-size: 14px;
+      padding: 13px 14px;
       border-radius: 12px;
       margin-bottom: 10px;
     }
     a.primary { background: #10b981; color: #062118; }
     a.secondary { background: #262b36; color: #e5e7eb; }
+    .meta { font-size: 11px; color: #6b7280; margin-top: 12px; word-break: break-all; }
     .err { color: #f87171; font-size: 14px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Abriendo Xiaomi Home…</h1>
-    <p id="status">Si no se abre automáticamente, pulsa el botón.</p>
-    <a id="btn-device" class="btn primary" href="#" hidden>Abrir cámara</a>
-    <a id="btn-app" class="btn secondary" href="#" hidden>Abrir la app</a>
+    <h1>Abrir Xiaomi Home</h1>
+    <p id="status">Prueba qué botón abre tu app. Si Telegram no responde en el visor interno, pulsa <b>⋮ → Abrir en Chrome</b>.</p>
+    <div id="buttons"></div>
+    <div id="meta" class="meta"></div>
   </div>
   <script>
     (function () {
@@ -58,8 +59,8 @@
       const pkg = (params.get("pkg") || "").trim();
       const did = (params.get("did") || "").trim();
       const statusEl = document.getElementById("status");
-      const btnDevice = document.getElementById("btn-device");
-      const btnApp = document.getElementById("btn-app");
+      const buttonsEl = document.getElementById("buttons");
+      const metaEl = document.getElementById("meta");
 
       if (!/^[a-zA-Z0-9._]+$/.test(pkg)) {
         statusEl.textContent = "Falta o es inválido el parámetro pkg.";
@@ -67,27 +68,49 @@
         return;
       }
 
-      const appIntent =
-        "intent://#Intent;action=android.intent.action.MAIN;" +
-        "category=android.intent.category.LAUNCHER;" +
-        "package=" + encodeURIComponent(pkg) + ";end";
+      const fallback = encodeURIComponent(window.location.href);
+      const addBtn = (label, href, cls) => {
+        const a = document.createElement("a");
+        a.className = "btn " + cls;
+        a.textContent = label;
+        a.href = href;
+        buttonsEl.appendChild(a);
+      };
 
-      btnApp.href = appIntent;
-      btnApp.hidden = false;
+      const p = encodeURIComponent(pkg);
+      const d = did && /^\d+$/.test(did) ? encodeURIComponent(did) : "";
 
-      let primaryIntent = appIntent;
-      if (did && /^\d+$/.test(did)) {
-        const deviceIntent =
-          "intent://home.mi.com/device/id?did=" + encodeURIComponent(did) +
-          "#Intent;scheme=mihome;package=" + encodeURIComponent(pkg) + ";end";
-        btnDevice.href = deviceIntent;
-        btnDevice.hidden = false;
-        primaryIntent = deviceIntent;
+      if (d) {
+        addBtn(
+          "1. Cámara (mihome://device?did=)",
+          `intent://device?did=${d}#Intent;scheme=mihome;package=${p};S.browser_fallback_url=${fallback};end`,
+          "primary"
+        );
+        addBtn(
+          "2. Cámara (home.mi.com/views/device.html)",
+          `intent://home.mi.com/views/device.html?did=${d}#Intent;scheme=https;package=${p};S.browser_fallback_url=${fallback};end`,
+          "secondary"
+        );
+        addBtn(
+          "3. Cámara (mihome://home.mi.com)",
+          `intent://home.mi.com/device/id?did=${d}#Intent;scheme=mihome;package=${p};S.browser_fallback_url=${fallback};end`,
+          "secondary"
+        );
       }
 
-      setTimeout(function () {
-        window.location.href = primaryIntent;
-      }, 150);
+      addBtn(
+        "4. Abrir app Vevs (Launcher)",
+        `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${p};S.browser_fallback_url=${fallback};end`,
+        "secondary"
+      );
+
+      addBtn(
+        "5. Abrir app (scheme mihome://)",
+        `intent://#Intent;scheme=mihome;package=${p};S.browser_fallback_url=${fallback};end`,
+        "secondary"
+      );
+
+      metaEl.textContent = `pkg=${pkg}` + (d ? ` · did=${d}` : "");
     })();
   </script>
 </body>
