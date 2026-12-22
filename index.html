@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Abrir Xiaomi Home Vevs</title>
+  <title>Abrir Xiaomi Home</title>
   <style>
     :root { color-scheme: dark; }
     body {
@@ -20,7 +20,7 @@
     }
     .card {
       width: 100%;
-      max-width: 390px;
+      max-width: 360px;
       background: #171a21;
       border: 1px solid #262b36;
       border-radius: 16px;
@@ -35,95 +35,33 @@
       box-sizing: border-box;
       text-decoration: none;
       font-weight: 600;
-      font-size: 13.5px;
-      padding: 13px 14px;
+      font-size: 15px;
+      padding: 14px 16px;
       border-radius: 12px;
       margin-bottom: 10px;
     }
     a.primary { background: #10b981; color: #062118; }
     a.secondary { background: #262b36; color: #e5e7eb; }
-    .meta { font-size: 11px; color: #6b7280; margin-top: 12px; word-break: break-all; }
-    .err { color: #f87171; font-size: 14px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Test v5 · Solo Vevs (component=)</h1>
-    <p id="status">Prueba cuál abre <b>Xiaomi Home Vevs</b> (la verde-azulada, no la oficial):</p>
-    <div id="buttons"></div>
-    <div id="meta" class="meta"></div>
+    <h1>Xiaomi Home</h1>
+    <p>Elige qué abrir en la app:</p>
+    <a id="btn-notif" class="btn primary" href="#">🔔 Ver notificaciones</a>
+    <a id="btn-home" class="btn secondary" href="#">🏠 Abrir inicio</a>
   </div>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
-      const pkg = (params.get("pkg") || "").trim();
-      const did = (params.get("did") || "").trim();
-      const model = (params.get("model") || "").trim();
-      const statusEl = document.getElementById("status");
-      const buttonsEl = document.getElementById("buttons");
-      const metaEl = document.getElementById("meta");
-
-      if (!/^[a-zA-Z0-9._]+$/.test(pkg)) {
-        statusEl.textContent = "Falta o es inválido el parámetro pkg.";
-        statusEl.className = "err";
-        return;
-      }
-
-      const addBtn = (label, href, cls) => {
-        const a = document.createElement("a");
-        a.className = "btn " + cls;
-        a.textContent = label;
-        a.href = href;
-        buttonsEl.appendChild(a);
-      };
-
-      const d = did && /^\d+$/.test(did) ? encodeURIComponent(did) : "";
-      const m = model && /^[a-zA-Z0-9._-]+$/.test(model) ? encodeURIComponent(model) : "";
+      const rawPkg = (params.get("pkg") || "com.xiaomi.smarthome").trim();
+      const pkg = /^[a-zA-Z0-9._]+$/.test(rawPkg) ? rawPkg : "com.xiaomi.smarthome";
       const cmp = encodeURIComponent(pkg + "/com.xiaomi.smarthome.device.utils.DeviceLauncher2");
 
-      addBtn(
-        "1. component + https message_center",
-        `intent://home.mi.com/message_center#Intent;scheme=https;component=${cmp};end`,
-        "primary"
-      );
-      if (d) {
-        addBtn(
-          "2. component + https device",
-          `intent://home.mi.com/device?did=${d}#Intent;scheme=https;component=${cmp};end`,
-          "secondary"
-        );
-      }
-      addBtn(
-        "3. component + mihome message_center",
-        `intent://home.mi.com/message_center#Intent;scheme=mihome;component=${cmp};end`,
-        "secondary"
-      );
-      if (d && m) {
-        addBtn(
-          "4. component + mihome device + extras",
-          `intent://home.mi.com/device?did=${d}#Intent;scheme=mihome;component=${cmp};S.user_model=${m};S.device_id=${d};end`,
-          "secondary"
-        );
-      }
-      addBtn(
-        "5. component + mihome main",
-        `intent://home.mi.com/main#Intent;scheme=mihome;component=${cmp};end`,
-        "secondary"
-      );
-      addBtn(
-        "6. mihome://home.mi.com/message_center (sin pkg)",
-        `mihome://home.mi.com/message_center`,
-        "secondary"
-      );
-      if (d) {
-        addBtn(
-          "7. mihome://home.mi.com/device?did= (sin pkg)",
-          `mihome://home.mi.com/device?did=${d}`,
-          "secondary"
-        );
-      }
-
-      metaEl.textContent = `v5 · component=${pkg}/...DeviceLauncher2`;
+      document.getElementById("btn-notif").href =
+        `intent://home.mi.com/message_center#Intent;scheme=mihome;component=${cmp};end`;
+      document.getElementById("btn-home").href =
+        `intent://home.mi.com/main#Intent;scheme=mihome;component=${cmp};end`;
     })();
   </script>
 </body>
