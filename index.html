@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Abrir Xiaomi Home</title>
+  <title>Abrir Xiaomi Home Vevs</title>
   <style>
     :root { color-scheme: dark; }
     body {
@@ -48,8 +48,8 @@
 </head>
 <body>
   <div class="card">
-    <h1>Test v4 · DeviceLauncher2</h1>
-    <p id="status">Rutas exactas del <code>AndroidManifest.xml</code> de Vevs:</p>
+    <h1>Test v5 · Solo Vevs (component=)</h1>
+    <p id="status">Prueba cuál abre <b>Xiaomi Home Vevs</b> (la verde-azulada, no la oficial):</p>
     <div id="buttons"></div>
     <div id="meta" class="meta"></div>
   </div>
@@ -77,61 +77,53 @@
         buttonsEl.appendChild(a);
       };
 
-      const p = encodeURIComponent(pkg);
       const d = did && /^\d+$/.test(did) ? encodeURIComponent(did) : "";
       const m = model && /^[a-zA-Z0-9._-]+$/.test(model) ? encodeURIComponent(model) : "";
       const cmp = encodeURIComponent(pkg + "/com.xiaomi.smarthome.device.utils.DeviceLauncher2");
 
-      if (d && m) {
-        addBtn(
-          "1. viewdevice + extras + DeviceLauncher2",
-          `intent://#Intent;action=com.xiaomi.smarthome.action.viewdevice;component=${cmp};S.user_model=${m};S.device_id=${d};end`,
-          "primary"
-        );
-        addBtn(
-          "2. mihomeplugin://open (con pkg)",
-          `intent://open?did=${d}&model=${m}#Intent;scheme=mihomeplugin;package=${p};end`,
-          "secondary"
-        );
-        addBtn(
-          "3. mihomeplugin://open (sin pkg)",
-          `mihomeplugin://open?did=${d}&model=${m}`,
-          "secondary"
-        );
-        addBtn(
-          "4. mihome://home.mi.com/device + extras",
-          `intent://home.mi.com/device?did=${d}#Intent;scheme=mihome;package=${p};S.user_model=${m};S.device_id=${d};end`,
-          "secondary"
-        );
-      }
-
+      addBtn(
+        "1. component + https message_center",
+        `intent://home.mi.com/message_center#Intent;scheme=https;component=${cmp};end`,
+        "primary"
+      );
       if (d) {
         addBtn(
-          "5. https://home.mi.com/device (con pkg)",
-          `intent://home.mi.com/device?did=${d}#Intent;scheme=https;package=${p};end`,
+          "2. component + https device",
+          `intent://home.mi.com/device?did=${d}#Intent;scheme=https;component=${cmp};end`,
+          "secondary"
+        );
+      }
+      addBtn(
+        "3. component + mihome message_center",
+        `intent://home.mi.com/message_center#Intent;scheme=mihome;component=${cmp};end`,
+        "secondary"
+      );
+      if (d && m) {
+        addBtn(
+          "4. component + mihome device + extras",
+          `intent://home.mi.com/device?did=${d}#Intent;scheme=mihome;component=${cmp};S.user_model=${m};S.device_id=${d};end`,
+          "secondary"
+        );
+      }
+      addBtn(
+        "5. component + mihome main",
+        `intent://home.mi.com/main#Intent;scheme=mihome;component=${cmp};end`,
+        "secondary"
+      );
+      addBtn(
+        "6. mihome://home.mi.com/message_center (sin pkg)",
+        `mihome://home.mi.com/message_center`,
+        "secondary"
+      );
+      if (d) {
+        addBtn(
+          "7. mihome://home.mi.com/device?did= (sin pkg)",
+          `mihome://home.mi.com/device?did=${d}`,
           "secondary"
         );
       }
 
-      addBtn(
-        "6. https://home.mi.com/message_center (con pkg)",
-        `intent://home.mi.com/message_center#Intent;scheme=https;package=${p};end`,
-        "secondary"
-      );
-
-      addBtn(
-        "7. https://home.mi.com/main (con pkg)",
-        `intent://home.mi.com/main#Intent;scheme=https;package=${p};end`,
-        "secondary"
-      );
-
-      addBtn(
-        "8. mihome://home.mi.com/main (con pkg)",
-        `intent://home.mi.com/main#Intent;scheme=mihome;package=${p};end`,
-        "secondary"
-      );
-
-      metaEl.textContent = `v4 · pkg=${pkg}` + (d ? ` · did=${d}` : "") + (m ? ` · model=${m}` : "");
+      metaEl.textContent = `v5 · component=${pkg}/...DeviceLauncher2`;
     })();
   </script>
 </body>
