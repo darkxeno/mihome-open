@@ -48,8 +48,8 @@
 </head>
 <body>
   <div class="card">
-    <h1>Abrir Xiaomi Home</h1>
-    <p id="status">Prueba qué botón abre tu app. Si Telegram no responde en el visor interno, pulsa <b>⋮ → Abrir en Chrome</b>.</p>
+    <h1>Test v3 · Schemes Mi Home</h1>
+    <p id="status">Pulsa cada botón (sin fallback oculto) para ver cuál abre <b>Xiaomi Home Vevs</b> o el selector.</p>
     <div id="buttons"></div>
     <div id="meta" class="meta"></div>
   </div>
@@ -68,7 +68,6 @@
         return;
       }
 
-      const fallback = encodeURIComponent(window.location.href);
       const addBtn = (label, href, cls) => {
         const a = document.createElement("a");
         a.className = "btn " + cls;
@@ -81,36 +80,18 @@
       const d = did && /^\d+$/.test(did) ? encodeURIComponent(did) : "";
 
       if (d) {
-        addBtn(
-          "1. Cámara (mihome://device?did=)",
-          `intent://device?did=${d}#Intent;scheme=mihome;package=${p};S.browser_fallback_url=${fallback};end`,
-          "primary"
-        );
-        addBtn(
-          "2. Cámara (home.mi.com/views/device.html)",
-          `intent://home.mi.com/views/device.html?did=${d}#Intent;scheme=https;package=${p};S.browser_fallback_url=${fallback};end`,
-          "secondary"
-        );
-        addBtn(
-          "3. Cámara (mihome://home.mi.com)",
-          `intent://home.mi.com/device/id?did=${d}#Intent;scheme=mihome;package=${p};S.browser_fallback_url=${fallback};end`,
-          "secondary"
-        );
+        addBtn("1. mihome://device?did= (sin pkg)", `mihome://device?did=${d}`, "primary");
+        addBtn("2. mijia://device?did= (sin pkg)", `mijia://device?did=${d}`, "secondary");
+        addBtn("3. smarthome://device?did= (sin pkg)", `smarthome://device?did=${d}`, "secondary");
+        addBtn("4. intent://device + pkg + BROWSABLE", `intent://device?did=${d}#Intent;scheme=mihome;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
       }
+      addBtn("5. mihome:// (sin pkg)", "mihome://", "secondary");
+      addBtn("6. mijia:// (sin pkg)", "mijia://", "secondary");
+      addBtn("7. intent://mijia + pkg", `intent://home#Intent;scheme=mijia;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
+      addBtn("8. intent://mihome_vevs + pkg", `intent://device?did=${d}#Intent;scheme=mihome_vevs;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
+      addBtn("9. intent://smarthome + pkg", `intent://device?did=${d}#Intent;scheme=smarthome;category=android.intent.category.BROWSABLE;package=${p};end`, "secondary");
 
-      addBtn(
-        "4. Abrir app Vevs (Launcher)",
-        `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${p};S.browser_fallback_url=${fallback};end`,
-        "secondary"
-      );
-
-      addBtn(
-        "5. Abrir app (scheme mihome://)",
-        `intent://#Intent;scheme=mihome;package=${p};S.browser_fallback_url=${fallback};end`,
-        "secondary"
-      );
-
-      metaEl.textContent = `pkg=${pkg}` + (d ? ` · did=${d}` : "");
+      metaEl.textContent = `v3 · pkg=${pkg}` + (d ? ` · did=${d}` : "");
     })();
   </script>
 </body>
